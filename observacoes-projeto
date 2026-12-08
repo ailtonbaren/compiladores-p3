@@ -1,0 +1,197 @@
+GUIA DE ESTUDO E DEFESA DO PROJETO
+Transpilador de Portugol para Python 3
+
+Este arquivo resume o projeto e serve como roteiro de estudo antes da apresentação. A ideia é entender o fluxo e conseguir explicar cada fase com suas próprias palavras; não é necessário decorar o código inteiro.
+
+1. O QUE O PROJETO FAZ
+
+O programa recebe um arquivo com código escrito em um subconjunto de Portugol, verifica se o código está correto nas etapas léxica, sintática e semântica e, se estiver, gera um arquivo Python 3 equivalente.
+
+Entrada: código-fonte Portugol (.por)
+Implementação do transpilador: Python 3
+Saída: código-fonte Python 3 (.py)
+
+O nome mais específico é transpilador, pois a tradução é de uma linguagem de alto nível para outra. Também é correto descrevê-lo como compilador fonte-fonte. A pasta c/ contém material complementar: versões de exemplos em C e uma implementação experimental do compilador em C. A versão principal da disciplina é compilador.py, que gera Python.
+
+2. O QUE É UM COMPILADOR E O QUE É UM TRANSPILADOR
+
+Um compilador traduz um programa de uma linguagem para outra. Em muitos cursos, “compilador” é usado de forma ampla. Quando a linguagem de saída também é uma linguagem de programação de alto nível, como Python, é comum chamar a ferramenta de transpilador ou compilador fonte-fonte.
+
+Este projeto não gera diretamente código de máquina. Ele gera Python; depois, o interpretador Python executa esse arquivo.
+
+3. FLUXO COMPLETO
+
+Portugol → análise léxica → tokens → análise sintática → estrutura do programa
+         → análise semântica/tabela de símbolos → geração de Python → execução pelo Python
+
+Cada fase tem uma responsabilidade:
+
+- Léxica: reconhece as unidades da linguagem e aponta caracteres inválidos.
+- Sintática: confere se os tokens estão na ordem permitida pela gramática.
+- Semântica: verifica o significado contextual, como declaração de variáveis e tipos.
+- Síntese/geração: transforma a estrutura validada em instruções Python.
+
+4. ANÁLISE LÉXICA: CARACTERES VIRAM TOKENS
+
+O scanner é a função lex em compilador.py. Ele percorre o texto e agrupa caracteres em tokens. Cada Token guarda kind (categoria), value (lexema/valor), line e column (posição inicial).
+
+Exemplos:
+
+- `inteiro` → palavra reservada INTEIRO
+- `total_1` → identificador ID
+- `25` → inteiro INT
+- `3.5` → real REAL
+- `"Olá"` → string STRING
+- `<-` → operador de atribuição
+- `>=` → operador relacional
+
+Lexema é o texto encontrado no arquivo; token é a classificação desse texto. Por exemplo, `total` é o lexema e ID é sua categoria.
+
+O scanner reconhece palavras reservadas sem diferenciar maiúsculas de minúsculas e normaliza identificadores para minúsculas. Ignora espaços, tabs, quebras de linha e comentários `//...` e `/*...*/`. Um caractere não reconhecido gera erro com linha e coluna.
+
+5. ANÁLISE SINTÁTICA: TOKENS FORMAM ESTRUTURAS
+
+O Parser implementa análise descendente recursiva: funções percorrem os tokens e reconhecem as produções da gramática. `need()` exige um token; se ele não estiver presente, gera erro sintático. `block()` lê comandos até encontrar um delimitador de bloco, como FIMSE ou FIMALGORITMO.
+
+O programa segue, em linhas gerais:
+
+`algoritmo "nome" [var declarações] inicio comandos fimalgoritmo`
+
+São aceitos comandos de atribuição, leia, escreva, se/senao, enquanto e para. A gramática está em gramatica.ebnf. A precedência das expressões é:
+
+1. Parênteses e operadores unários `-` e `nao`.
+2. `*` e `/`.
+3. `+` e `-`.
+4. Relacionais: `==`, `!=`, `>`, `<`, `>=`, `<=`.
+5. `e`.
+6. `ou`.
+
+Assim, `2 + 3 * 4` é interpretado como `2 + (3 * 4)`. O parser monta objetos Expr e Stmt que representam expressões e comandos. Essa representação intermediária permite analisar o programa antes de gerar a saída.
+
+6. ANÁLISE SEMÂNTICA E TABELA DE SÍMBOLOS
+
+A classe Semantic mantém `symbols`, um dicionário que relaciona o nome de cada variável ao tipo declarado. Essa estrutura é a tabela de símbolos do projeto.
+
+Exemplo: depois da declaração `real nota;`, a tabela registra `nota → real`.
+
+O analisador verifica:
+
+- declaração duplicada;
+- uso ou leitura de variável não declarada;
+- compatibilidade de tipos em atribuições;
+- tipos exigidos pelos operadores;
+- condição lógica em se e enquanto;
+- variável e limites inteiros no comando para.
+
+Uma atribuição de inteiro para real é permitida. Atribuir uma string a uma variável inteira é rejeitado. Os escopos são simples: o subconjunto não implementa blocos com declarações locais ou funções; as variáveis declaradas pertencem ao algoritmo.
+
+Parser e semântica são coisas diferentes. O parser pode aceitar sintaticamente `para i de expressao ate expressao faca`; depois a análise semântica verifica se a variável e os limites são inteiros. A gramática descreve forma; a semântica verifica significado e restrições de contexto.
+
+7. GERAÇÃO DE CÓDIGO PYTHON
+
+A classe Generator recebe o programa analisado e emite Python indentado.
+
+Correspondências principais:
+
+- `escreva(x)` → `print(x)`
+- `leia(n)` → `n = int(input())`, `float(input())` ou conversão apropriada ao tipo
+- `se/senao` → `if/else`
+- `enquanto` → `while`
+- `para i de a ate b` → `for i in range(a, b + 1)`
+- `e`, `ou`, `nao` → `and`, `or`, `not`
+- `verdadeiro`, `falso` → `True`, `False`
+
+O `+ 1` em `range` é necessário porque o limite superior de range do Python não é incluído, enquanto o comando Portugol deste projeto inclui o valor final.
+
+Variáveis são inicializadas com valores padrão no começo de main. Isso evita que o Python tente usar uma variável antes de existir, mas não significa que a análise de fluxo prove que toda variável recebeu um valor significativo antes da leitura lógica pelo programa.
+
+8. GRAMÁTICA FORMAL
+
+A gramática é descrita como G = (V, T, P, S):
+
+- V: símbolos não terminais, como algoritmo, comando, expressao e identificador.
+- T: símbolos terminais, como palavras reservadas, operadores, delimitadores e categorias de literais.
+- P: regras de produção escritas em EBNF no arquivo gramatica.ebnf.
+- S: símbolo inicial, algoritmo.
+
+EBNF é uma notação compacta para descrever gramáticas. `|` significa alternativa; `{ X }` significa repetição zero ou mais vezes; `[ X ]` significa opcionalidade. Aspas indicam terminais literais.
+
+9. COMO DEMONSTRAR
+
+Compilar o exemplo de média:
+
+`python3 compilador.py exemplos/media.por -o /tmp/media.py`
+
+Executar o resultado:
+
+`printf '8\n6\n' | python3 /tmp/media.py`
+
+Resultado esperado: `7.0`.
+
+Outras demonstrações:
+
+- `exemplos/condicional.por`: entrada 8 deve imprimir Aprovado.
+- `exemplos/laco.por`: soma de 1 a 10 deve imprimir 55.
+- `exemplos/invalido_lexico.por`: contém `@`, caractere ilegal.
+- `exemplos/invalido_sintatico.por`: falta `entao` após a condição do se.
+- `exemplos/invalido_semantico.por`: tenta atribuir literal textual a inteiro.
+
+Os testes automatizados podem ser executados com `python3 -m unittest discover -s testes -v`. Eles verificam geração de Python, posição de tokens, comentários, operadores lógicos e alguns erros. Testes não provam que toda entrada possível está correta; demonstram os casos cobertos.
+
+10. LIMITES ATUAIS QUE DEVEM SER CONHECIDOS
+
+- É um subconjunto didático de Portugol, não uma implementação completa de Visualg ou de outra variante oficial.
+- Não há funções, vetores, matrizes, escopos locais, otimização ou recuperação após erros.
+- As strings aceitam aspas simples ou duplas, mas não há tratamento completo de escapes de aspas.
+- O comando `para` usa limites inclusivos e incrementa de um em um; não há passo configurável nem direção decrescente.
+- A verificação de tipos é básica. Comparações de tipos iguais são aceitas; algumas combinações de tipos podem ser permissivas e devem ser tratadas como limitação se forem perguntadas.
+- Os diagnósticos léxicos incluem coluna. Muitos erros do parser e da análise semântica informam linha, mas ainda não todos apresentam coluna.
+- A implementação principal é compilador.py. A implementação C da pasta c/ é experimental e não é a versão oficial escolhida para o projeto.
+
+É melhor explicar claramente o escopo do que afirmar que a ferramenta aceita todo Portugol.
+
+11. PERGUNTAS PROVÁVEIS E RESPOSTAS
+
+P: O que diferencia compilador de transpilador neste trabalho?
+R: O termo compilador é amplo. Como a saída é código Python de alto nível, chamamos mais especificamente de transpilador ou compilador fonte-fonte.
+
+P: O que é um token?
+R: É uma unidade reconhecida pelo scanner, como identificador, número, palavra reservada ou operador, acompanhada de sua posição.
+
+P: Por que dividir em fases?
+R: Cada fase resolve um tipo de problema. Isso organiza o código e ajuda a localizar erros: caracteres/tokens, estrutura, significado e geração.
+
+P: O que é análise sintática descendente recursiva?
+R: É uma técnica em que funções do parser correspondem a níveis ou regras da gramática e consomem os tokens para reconhecer a estrutura.
+
+P: Para que serve a tabela de símbolos?
+R: Guarda informações das variáveis, principalmente seus nomes e tipos, para validar declarações, usos e operações.
+
+P: Por que a semântica verifica os limites de para como inteiros?
+R: A gramática permite expressões na posição dos limites, mas a regra de contexto desta implementação exige valores do tipo inteiro.
+
+P: Por que o gerador adiciona 1 ao limite de range?
+R: Porque range exclui o limite final; o Portugol adotado no projeto o inclui.
+
+P: Como são tratados os erros?
+R: O scanner acusa símbolos ou literais inválidos; o parser aponta tokens inesperados ou ausentes; a análise semântica aponta problemas como variável não declarada e tipo incompatível. Na primeira versão, o processo para no primeiro erro.
+
+P: O programa gerado é executável?
+R: Sim, desde que o código esteja dentro do subconjunto e o ambiente tenha Python 3. O transpilador não executa o resultado automaticamente; ele grava um arquivo .py.
+
+P: Qual é uma melhoria futura?
+R: Melhorar os diagnósticos com linha e coluna em todas as fases, ampliar os testes e o subconjunto, e validar sistematicamente a gramática contra o parser.
+
+12. SUGESTÃO DE PLANO DE ESTUDO
+
+1. Entender o fluxo completo da seção 3.
+2. Ler os exemplos Portugol e seus Python gerados.
+3. Estudar tokens, lexer e erros léxicos.
+4. Acompanhar uma expressão no parser e entender precedência.
+5. Estudar tabela de símbolos e regras semânticas.
+6. Explicar as correspondências do gerador.
+7. Praticar a demonstração e responder às perguntas da seção 11 sem ler as respostas literalmente.
+
+LEMBRETE PARA A APRESENTAÇÃO
+
+Use “transpilador Portugol para Python 3” como descrição curta. Explique o que foi implementado, mostre os exemplos, reconheça os limites e não atribua ao projeto recursos que ele ainda não possui.

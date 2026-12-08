@@ -1,0 +1,50 @@
+(* EBNF correspondente ao parser de compilador.py. *)
+
+algoritmo = "algoritmo", string, [ "var", { declaracao } ], "inicio",
+            { comando }, "fimalgoritmo" ;
+declaracao = tipo, identificador, { ",", identificador }, [ ";" ] ;
+tipo = "inteiro" | "real" | "caractere" | "literal" | "logico" ;
+
+comando = atribuicao | leitura | escrita | condicional | enquanto | para ;
+atribuicao = identificador, ( "<-" | "=" ), expressao, [ ";" ] ;
+leitura = "leia", "(", identificador, ")", [ ";" ] ;
+escrita = "escreva", "(", expressao, ")", [ ";" ] ;
+condicional = "se", "(", expressao, ")", "entao", { comando },
+              [ "senao", { comando } ], "fimse" ;
+enquanto = "enquanto", "(", expressao, ")", "faca", { comando }, "fimenquanto" ;
+para = "para", identificador, "de", expressao, "ate", expressao,
+       "faca", { comando }, "fimpara" ;
+
+expressao = expressao_ou ;
+expressao_ou = expressao_e, { "ou", expressao_e } ;
+expressao_e = relacional, { "e", relacional } ;
+relacional = aditiva, { operador_relacional, aditiva } ;
+aditiva = multiplicativa, { ( "+" | "-" ), multiplicativa } ;
+multiplicativa = unaria, { ( "*" | "/" ), unaria } ;
+unaria = ( "-" | "nao" ), unaria | primario ;
+operador_relacional = "==" | "!=" | ">" | "<" | ">=" | "<=" ;
+primario = identificador | inteiro | real | string | "verdadeiro" | "falso"
+         | "(", expressao, ")" ;
+
+identificador = ( letra | "_" ), { letra | digito | "_" } ;
+inteiro = digito, { digito } ;
+real = inteiro, ".", digito, { digito } ;
+string = aspas_duplas, { caractere_sem_aspas_duplas }, aspas_duplas
+       | aspas_simples, { caractere_sem_aspas_simples }, aspas_simples ;
+aspas_duplas = "\"" ;
+aspas_simples = "'" ;
+letra = ? letra ASCII maiúscula ou minúscula ? ;
+digito = ? algarismo ASCII de 0 a 9 ? ;
+caractere_sem_aspas_duplas = ? qualquer caractere exceto aspas duplas ? ;
+caractere_sem_aspas_simples = ? qualquer caractere exceto aspas simples ? ;
+
+(* As sequências especiais entre pontos de interrogação são terminais lexicais
+definidos pelo scanner: letra ASCII é [A-Za-z], algarismo ASCII é [0-9].
+Identificadores e números usam apenas esses caracteres. Um lexema igual a uma
+palavra reservada não pode ser usado como identificador. Palavras-chave são reconhecidas sem
+distinção entre maiúsculas e minúsculas; identificadores são convertidos
+para minúsculas. Números reais exigem dígitos antes e depois do ponto.
+Strings aceitam ambas as aspas, inclusive quebras de linha, mas não
+implementam escape de aspas. Espaços, tabs, CR, LF e comentários // até o fim
+da linha e /* ... */ são ignorados. EOF deve seguir fimalgoritmo. Caracteres
+fora das classes e operadores/delimitadores desta gramática são erros léxicos. *)

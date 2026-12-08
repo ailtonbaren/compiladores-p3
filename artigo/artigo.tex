@@ -1,0 +1,204 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{times}
+\usepackage{sbc-template}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+
+\title{Transpilador de um Subconjunto de Portugol para Python 3}
+
+\author{Ailton Baren Pereira da Silva}
+
+\address{Engenharia da Computação -- Universidade Estadual do Maranhão (UEMA)\\
+  São Luís -- MA -- Brasil\\
+  Matrícula: 20230002578}
+
+\begin{document}
+\maketitle
+
+\begin{resumo}
+Este artigo apresenta a especificação e a implementação de um transpilador de um subconjunto de Portugol para Python 3. A ferramenta lê um arquivo-fonte, converte seus caracteres em tokens, verifica a estrutura por análise descendente recursiva, aplica verificações semânticas com uma tabela de símbolos e gera um programa Python executável. O subconjunto contempla declarações dos tipos inteiro, real, caractere, literal e lógico; entrada e saída; expressões aritméticas, relacionais e lógicas; condicionais; e laços enquanto e para. A avaliação incluiu três programas válidos e três inválidos, cobrindo erros léxicos, sintáticos e semânticos, além de testes automatizados para posições de tokens, comentários, escopo e tipos. Os exemplos válidos foram traduzidos e executados com os resultados esperados. Os resultados demonstram a viabilidade do fluxo fonte-fonte no escopo definido, mas não caracterizam uma implementação completa de qualquer dialeto comercial de Portugol.
+\end{resumo}
+
+\begin{abstract}
+This paper presents the specification and implementation of a source-to-source translator from a subset of Portugol to Python 3. The tool reads a source file, converts its characters into tokens, checks its structure using recursive-descent parsing, performs semantic checks with a symbol table, and generates an executable Python program. The subset includes integer, real, character, string, and logical declarations; input and output; arithmetic, relational, and logical expressions; conditionals; and while and counted loops. Evaluation covered three valid and three invalid programs, including lexical, syntactic, and semantic errors, as well as automated tests for token positions, comments, scope, and types. Valid examples were translated and executed with the expected outputs. Results demonstrate the feasibility of source-to-source translation within the defined subset, but do not represent a complete implementation of a production Portugol dialect.
+\end{abstract}
+
+\noindent\textbf{Keywords:} compilers, source-to-source translator, Portugol, semantic analysis, Python.
+
+\noindent\textbf{Palavras-chave:} compiladores, transpilador, Portugol, análise semântica, Python.
+
+\section{Introdução}
+
+Um compilador traduz um programa escrito em uma linguagem-fonte para uma linguagem-alvo preservando, idealmente, seu comportamento. A organização em fases permite separar o reconhecimento dos elementos do programa, a verificação de sua estrutura e significado e a produção do código de destino \cite{aho2006,fedozzi2018}. Quando a linguagem-alvo também é de alto nível, como Python, a tradução é frequentemente denominada transpilação ou compilação fonte-fonte.
+
+Este trabalho desenvolve um transpilador didático que recebe um subconjunto de Portugol e gera Python 3. A escolha de Python como destino simplifica a inspeção do código produzido e permite demonstrar a preservação da lógica sem implementar geração de código de máquina. O interpretador Python é responsável pela execução posterior do arquivo gerado.
+
+O objetivo é integrar os fundamentos de linguagens formais às fases de análise e síntese de um compilador. O projeto cobre análise léxica, análise sintática descendente recursiva, análise semântica com tabela de símbolos e geração de código. Também especifica a linguagem por uma gramática livre de contexto representada em EBNF.
+
+O escopo inclui a estrutura \texttt{algoritmo}/\texttt{inicio}/\texttt{fimalgoritmo}, declarações, entrada e saída, atribuições, expressões, condicionais e repetições. Não se pretende implementar integralmente Visualg ou outra variante específica. As restrições adotadas são descritas junto à gramática e às regras semânticas para que o comportamento seja reproduzível.
+
+As contribuições deste trabalho são: (i) uma especificação formal para o subconjunto adotado; (ii) uma implementação que separa scanner, parser, análise semântica e gerador; e (iii) um conjunto de exemplos que demonstra traduções válidas e detecção de erros de categorias distintas.
+
+\section{Fundamentação teórica}
+
+\subsection{Linguagens formais e gramáticas}
+
+Uma linguagem formal é um conjunto de cadeias construídas sobre um alfabeto. Gramáticas livres de contexto descrevem estruturas hierárquicas por produções cujo lado esquerdo contém um único não terminal. Essa propriedade permite especificar construções aninhadas, como condicionais e laços com comandos internos. A hierarquia de linguagens e o papel das gramáticas formais são discutidos por Chomsky \cite{chomsky1956}.
+
+Neste projeto, a gramática define a sintaxe concreta do subconjunto. A EBNF compacta alternativas, repetições e partes opcionais. As restrições que dependem do contexto, como declarar uma variável antes de usá-la, não são expressas apenas pela gramática: são verificadas na análise semântica.
+
+\subsection{Fases de um compilador}
+
+O analisador léxico agrupa caracteres em tokens, como palavras reservadas, identificadores, operadores e literais. O analisador sintático recebe a sequência de tokens e verifica se ela deriva do símbolo inicial da gramática. Em uma análise descendente recursiva, procedimentos correspondem a regras ou níveis de precedência e consomem os tokens da esquerda para a direita.
+
+Após o reconhecimento sintático, a análise semântica verifica propriedades de contexto e tipos. Uma tabela de símbolos associa identificadores a informações como tipo e escopo. A síntese percorre a representação validada e produz instruções da linguagem-alvo. Essa separação de responsabilidades segue a organização clássica de compiladores apresentada por Aho et al. \cite{aho2006} e a introdução prática de Fedozzi \cite{fedozzi2018}.
+
+\subsection{Transpilação}
+
+Na transpilação, a saída continua sendo código-fonte de alto nível. O gerador deste projeto traduz estruturas e operadores de Portugol para construções equivalentes de Python 3. Por exemplo, \texttt{escreva(x)} torna-se \texttt{print(x)}, e o operador lógico \texttt{e} torna-se \texttt{and}. O código gerado pode ser lido e executado com as ferramentas usuais de Python.
+
+\section{Especificação da linguagem e arquitetura}
+
+\subsection{Definição formal}
+
+A gramática é representada por $G=(V,T,P,S)$:
+
+\begin{itemize}
+  \item $V$: conjunto de não terminais, incluindo algoritmo, declaracao, comando, expressao, identificador e literal;
+  \item $T$: palavras reservadas, operadores, delimitadores e classes léxicas definidos em \texttt{gramatica.ebnf};
+  \item $P$: conjunto de produções EBNF apresentado resumidamente na Tabela~\ref{tab:gramatica} e integralmente no arquivo de especificação;
+  \item $S$: símbolo inicial algoritmo.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering\small
+\caption{Produções centrais da gramática do subconjunto.}
+\label{tab:gramatica}
+\begin{tabularx}{\linewidth}{>{\ttfamily}p{3.0cm} X}
+\toprule
+Não terminal & Produção resumida \\
+\midrule
+algoritmo & algoritmo, string, [var, {declaracao}], inicio, {comando}, fimalgoritmo \\
+declaracao & tipo, identificador, {, identificador}, [;] \\
+comando & atribuicao | leitura | escrita | condicional | enquanto | para \\
+condicional & se, (expressao), entao, {comando}, [senao, {comando}], fimse \\
+enquanto & enquanto, (expressao), faca, {comando}, fimenquanto \\
+para & para, identificador, de, expressao, ate, expressao, faca, {comando}, fimpara \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+As expressões seguem níveis de precedência. Primeiro são avaliados parênteses e operadores unários; em seguida multiplicação e divisão; depois adição e subtração; operadores relacionais; conjunção \texttt{e}; e disjunção \texttt{ou}. Assim, \texttt{2 + 3 * 4} é agrupada como \texttt{2 + (3 * 4)}. Os detalhes lexicais incluem identificadores ASCII iniciados por letra ou sublinhado, números inteiros e reais com dígitos dos dois lados do ponto, strings entre aspas simples ou duplas, comentários de linha e de bloco.
+
+\subsection{Arquitetura}
+
+A implementação principal está em \texttt{compilador.py}. O fluxo é mostrado na Figura~\ref{fig:arquitetura}. O parser produz nós \texttt{Expr} e \texttt{Stmt}, que constituem uma representação interna do programa. A análise semântica percorre essa representação antes que o gerador escreva o Python.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners,align=center,text width=8cm,minimum height=0.55cm,font=\small},
+  arr/.style={-{Latex},thick},node distance=0.28cm]
+  \node[box] (src) {Arquivo\\Portugol};
+  \node[box,below=of src] (lex) {Análise léxica: tokens e posições};
+  \node[box,below=of lex] (parse) {Parser: nós Expr e Stmt};
+  \node[box,below=of parse] (sem) {Análise semântica: símbolos e tipos};
+  \node[box,below=of sem] (gen) {Gerador de código Python 3};
+  \draw[arr] (src)--(lex); \draw[arr] (lex)--(parse); \draw[arr] (parse)--(sem); \draw[arr] (sem)--(gen);
+\end{tikzpicture}
+\caption{Etapas do transpilador implementado.}
+\label{fig:arquitetura}
+\end{figure}
+
+\subsection{Análise léxica}
+
+O scanner percorre o texto de entrada mantendo linha e coluna. Cada token guarda categoria, valor e posição inicial. Palavras-chave são reconhecidas sem distinção entre maiúsculas e minúsculas, enquanto identificadores são normalizados para minúsculas. Espaços, tabulações, retornos de carro, quebras de linha e comentários são descartados. Caracteres inválidos, literais não terminados, números reais malformados e identificadores iniciados por dígito geram erro léxico.
+
+\subsection{Análise sintática}
+
+O parser utiliza análise descendente recursiva. A rotina principal reconhece o cabeçalho, declarações, bloco de comandos e encerramento. Rotinas auxiliares leem comandos e expressões, respeitando a precedência definida. Quando um token esperado não aparece, o compilador informa linha e coluna do ponto de detecção. A análise interrompe no primeiro erro, sem recuperação para continuar a partir de comandos posteriores.
+
+\subsection{Análise semântica e símbolos}
+
+A tabela de símbolos associa cada variável ao nome, tipo e escopo. O subconjunto possui um escopo global por algoritmo, identificado internamente pelo nome do algoritmo; não há funções nem declarações locais aninhadas. A análise rejeita declarações duplicadas e referências a variáveis não declaradas.
+
+Os operadores aritméticos exigem operandos numéricos. \texttt{e}, \texttt{ou} e \texttt{nao} exigem valores lógicos. Condições de \texttt{se} e \texttt{enquanto} devem ser lógicas. Atribuições exigem tipos compatíveis, com conversão implícita permitida de inteiro para real. A variável de controle e os limites de \texttt{para} devem ser inteiros. O tipo \texttt{caractere} representa um símbolo: literais de um único símbolo podem ser atribuídos a ele, e uma entrada é verificada em execução. O tipo \texttt{literal} representa texto de tamanho livre.
+
+\subsection{Geração de Python}
+
+O gerador cria uma função \texttt{main}, inicializa as variáveis e traduz cada comando para Python indentado. A leitura usa conversões por tipo; valores lógicos aceitam as entradas textuais previstas no gerador. O comando \texttt{para} possui limite final inclusivo no subconjunto; como \texttt{range} exclui seu limite superior, o gerador soma um ao final. O arquivo gerado contém a chamada convencional a \texttt{main} sob a condição \texttt{\_\_name\_\_ == '\_\_main\_\_'}.
+
+\section{Estudo de caso e resultados}
+
+\subsection{Ambiente e procedimento}
+
+A implementação não depende de bibliotecas externas e foi validada com Python 3. Os testes foram executados por \texttt{python3 -m unittest discover -s testes -v}. A suíte contém 15 testes automatizados que cobrem geração de Python, erros léxicos, sintáticos e semânticos, posição de tokens, comentários, precedência lógica, declarações, escopo, tipo caractere e exemplos de demonstração. Cada saída Python válida também é compilada pela função nativa \texttt{compile} para verificar sua sintaxe.
+
+Além dos testes unitários, os três programas válidos foram transpilados para arquivos \texttt{.py} e executados. O cálculo de média recebeu as entradas 8 e 6 e imprimiu 7.0; o condicional recebeu 8 e imprimiu \texttt{Aprovado}; e o laço somou os inteiros de 1 a 10 e imprimiu 55. Esses resultados verificam a execução dos caminhos ilustrados, sem constituir prova formal de equivalência para todos os programas da linguagem.
+
+\subsection{Casos válidos e inválidos}
+
+A Tabela~\ref{tab:testes} resume os seis arquivos de demonstração. Os casos inválidos foram construídos para isolar categorias diferentes: símbolo ilegal, falta de palavra estrutural esperada e atribuição incompatível.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Casos de demonstração e resultados observados.}
+\label{tab:testes}
+\begin{tabularx}{\linewidth}{p{3.1cm} p{2.5cm} X}
+\toprule
+Arquivo & Categoria & Resultado \\
+\midrule
+media.por & Válido & Python executado; saída 7.0 com entradas 8 e 6. \\
+condicional.por & Válido & Python executado; entrada 8 resulta em Aprovado. \\
+laco.por & Válido & Python executado; soma de 1 a 10 resulta em 55. \\
+Erro léxico & Léxico & O arquivo \texttt{invalido\_lexico.por} contém \texttt{@}, rejeitado com linha e coluna. \\
+Erro sintático & Sintático & Em \texttt{invalido\_sintatico.por}, o parser aponta a ausência de \texttt{entao}, com linha e coluna. \\
+Erro semântico & Semântico & Em \texttt{invalido\_semantico.por}, texto é atribuído a uma variável inteira. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Os testes adicionais confirmam que um identificador iniciado por dígito é rejeitado lexicalmente, nomes reservados não são aceitos como identificadores e a tabela registra o escopo do algoritmo. A entrada de \texttt{caractere} com mais de um símbolo produz \texttt{ValueError} no programa Python gerado; uma entrada unitária é aceita. A sintaxe dos três arquivos gerados foi verificada e os exemplos foram executados com os dados indicados.
+
+\subsection{Discussão e limitações}
+
+Os resultados mostram que as fases estão integradas: o gerador só é executado depois que lexer, parser e análise semântica aceitam a entrada. A representação por expressões e comandos permite aplicar verificações sobre o programa antes de emitir Python. A separação também torna os erros mais localizados e a manutenção mais direta.
+
+O sistema implementa um subconjunto didático, não um dialeto completo de Portugol. Não há vetores, matrizes, funções, escopos locais, declaração com inicialização, otimização, recuperação de erros ou geração de código intermediário independente. Alguns erros semânticos, como declaração duplicada, ainda informam linha sem coluna. A leitura de caractere é validada pelo programa gerado em tempo de execução. A atribuição de literal textual a caractere é aceita estaticamente somente quando o literal contém exatamente um símbolo.
+
+Também é necessário distinguir a execução dos exemplos da validação geral do compilador: três exemplos funcionais e 15 testes aumentam a confiança nos recursos cobertos, mas não verificam todas as combinações sintáticas e semânticas possíveis. A gramática EBNF, os testes e os exemplos devem evoluir juntos sempre que o subconjunto for ampliado.
+
+\section{Conclusão}
+
+Foi implementado um transpilador fonte-fonte de Portugol para Python 3 com análise léxica, análise sintática descendente recursiva, análise semântica, tabela de símbolos e geração de código. A especificação delimita os comandos, tipos e operadores aceitos, enquanto a etapa semântica impõe restrições contextuais, como declaração prévia, compatibilidade de tipos e limites inteiros no comando \texttt{para}.
+
+Os três casos válidos foram traduzidos e executados com as saídas esperadas, e os três casos inválidos foram rejeitados nas fases correspondentes. A suíte automatizada registrou 15 testes aprovados no momento da avaliação. Como extensões, propõem-se ampliar o tratamento de tipos, melhorar a recuperação e localização de erros semânticos e acrescentar construções como funções e estruturas de dados.
+
+\begin{thebibliography}{9}
+
+\bibitem{aho2006}
+AHO, Alfred V.; LAM, Monica S.; SETHI, Ravi; ULLMAN, Jeffrey D.
+\textit{Compilers: Principles, Techniques, and Tools}. 2. ed.
+Boston: Pearson/Addison-Wesley, 2006.
+
+\bibitem{chomsky1956}
+CHOMSKY, Noam. Three models for the description of language.
+\textit{IRE Transactions on Information Theory}, v. 2, n. 3,
+p. 113--124, 1956.
+
+\bibitem{fedozzi2018}
+FEDOZZI, Regina. \textit{Compiladores}.
+Londrina: Editora e Distribuidora Educacional S.A., 2018.
+
+\end{thebibliography}
+
+\end{document}

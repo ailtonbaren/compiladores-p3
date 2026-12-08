@@ -1,0 +1,75 @@
+CONTEXTO DO PROJETO – 3ª NOTA DE COMPILADORES
+
+Use este arquivo como resumo para retomar o trabalho em outra sessão.
+
+OBJETIVO
+
+Projeto da disciplina Teoria da Computação e Compiladores (UEMA): transpilador de um subconjunto de Portugol para Python 3. O transpilador é implementado em Python. Ele não gera código de máquina; gera um arquivo-fonte .py, executado posteriormente pelo Python.
+
+DECISÕES E CONTEXTO
+
+- A linguagem de entrada é Portugol e a linguagem-alvo oficial é Python 3.
+- O usuário apresentará sozinho; o professor autorizou apresentação individual.
+- A pasta c/ deve ser mantida intacta como material complementar. Ela inclui uma implementação experimental do compilador em C e exemplos em C; não é a entrega principal.
+- A pasta compiladores-p2-atv contém a atividade anterior usada como referência para estrutura do scanner; não foi removida.
+- Não inventar nome ou matrícula do autor: solicitar/preencher quando o usuário fornecer os dados.
+
+IMPLEMENTAÇÃO ATUAL
+
+- compilador.py: lexer, parser recursivo descendente, análise semântica/tabela de símbolos e gerador de Python.
+- gramatica.ebnf: gramática do subconjunto, revisada para refletir a implementação.
+- exemplos/: três entradas válidas (média, condicional, laço) e três inválidas (erro léxico, sintático e semântico).
+- saida/: arquivos Python gerados para os exemplos válidos.
+- testes/test_compilador.py: testes automatizados.
+- README.md: instruções básicas de uso.
+- artigo/artigo.md: rascunho ainda incompleto do artigo.
+- apresentacao.md: roteiro sugerido de apresentação de 15 minutos e perguntas prováveis.
+- observacoes-projeto: guia de estudo para preparar a apresentação e a defesa.
+- tasks: pendências atuais da entrega.
+
+ESCOPO DA LINGUAGEM
+
+Suporta algoritmo/inicio/fimalgoritmo, declarações de inteiro/real/caractere/literal/logico, leia, escreva, atribuição com <- ou =, operações aritméticas, relacionais e lógicas, se/senao, enquanto e para. Nomes e números usam ASCII; identificadores não podem começar por dígito nem coincidir com palavra reservada. Comentários // e /* ... */ são ignorados.
+
+O comando para aceita expressões sintaticamente nos limites, mas a análise semântica requer que a variável de controle e os dois limites sejam inteiros. O limite final é inclusivo na linguagem implementada e é traduzido para range(..., fim + 1) em Python.
+
+VALIDAÇÃO TÉCNICA MAIS RECENTE
+
+- 12 testes automatizados passaram.
+- Os três exemplos válidos foram transpilados e executados:
+  - média com entradas 8 e 6 → 7.0;
+  - condicional com entrada 8 → Aprovado;
+  - laço de 1 até 10 → 55.
+- Os três exemplos inválidos foram rejeitados com erro léxico, sintático e semântico, respectivamente.
+- Os arquivos Python gerados passaram pela verificação de sintaxe.
+- Foi corrigido o caso de identificador começando com dígito (ex.: 2codigo), agora reportado como erro léxico.
+- Foi corrigido o cálculo da coluna do lexer após números reais.
+
+PENDÊNCIAS DA ENTREGA
+
+1. Expandir artigo/artigo.md para 6–8 páginas, preencher nome e matrícula do autor, aplicar o template oficial da SBC e gerar o PDF.
+2. Criar slides a partir de apresentacao.md e ensaiar a apresentação e a demonstração individual.
+3. Organizar os arquivos finais e criar o .zip para submissão.
+4. Antes de fechar o pacote, fazer uma última execução limpa dos exemplos/testes e garantir que os códigos-alvo gerados estejam incluídos.
+
+REQUISITOS PRINCIPAIS DO DOCUMENTO DA DISCIPLINA
+
+- Código comentado e README com instalação, dependências e execução.
+- Gramática formal EBNF e quádrupla G = (V, T, P, S) no artigo.
+- Análises léxica, sintática e semântica; tabela de símbolos; geração funcional de código-alvo.
+- Pelo menos três Portugol válidos com saídas Python e três inválidos (um erro de cada categoria).
+- Artigo em PDF no padrão SBC, 6–8 páginas, com resumo/abstract, introdução, fundamentação, especificação/arquitetura e diagramas, resultados, conclusão e referências.
+- Apresentação oral de 15 minutos e arguição de 5 minutos. A apresentação individual foi autorizada pelo professor.
+
+COMANDOS ÚTEIS
+
+Executar testes:
+python3 -m unittest discover -s testes -v
+
+Transpilar exemplo:
+python3 compilador.py exemplos/media.por -o /tmp/media.py
+python3 /tmp/media.py
+
+OBSERVAÇÃO PARA A PRÓXIMA SESSÃO
+
+Começar pelas pendências em tasks. Não refazer o compilador sem necessidade: a implementação Python e os exemplos já foram validados. Preservar a pasta c/.

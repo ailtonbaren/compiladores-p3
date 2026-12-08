@@ -1,0 +1,21 @@
+PENDÊNCIAS DO PROJETO – 3ª NOTA DE COMPILADORES
+
+1. Compilador e especificação
+- [x] Ajustar a tabela de símbolos para registrar o escopo (um escopo global por algoritmo).
+- [x] Definir o comportamento de `caractere`: aceita exatamente um símbolo; `literal` aceita texto de tamanho livre.
+- [x] Revisar a EBNF para usar sequências especiais ISO/IEC 14977 na definição de letras e dígitos.
+- [x] Melhorar mensagens sintáticas para informar linha e coluna.
+- [x] Gerar e validar os arquivos Python correspondentes aos três exemplos Portugol válidos.
+
+2. Artigo científico
+- [x] Expandir o artigo para 6–8 páginas (PDF gerado com seis páginas).
+- [x] Preencher nome e matrícula do autor.
+- [x] Definir formalmente V, T, P e S; incluir arquitetura, diagrama e resultados dos testes.
+- [x] Aplicar o template SBC e gerar o PDF.
+
+3. Apresentação
+- Criar slides a partir do roteiro.
+- Ensaiar a apresentação individual e a demonstração ao vivo (apresentação individual autorizada pelo professor).
+
+4. Pacote de entrega
+- Organizar os arquivos finais, executar uma validação limpa e criar o .zip exigido para submissão.
