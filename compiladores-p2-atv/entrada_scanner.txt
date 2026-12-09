@@ -1,0 +1,5 @@
+var total = 10;
+var media = 8.5;
+total = total + 2;
+media = media / 2;
+imprimir(total);

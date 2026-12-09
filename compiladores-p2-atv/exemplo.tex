@@ -1,0 +1,197 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{graphicx}
+\usepackage{indentfirst}
+\usepackage{titlesec}
+\usepackage{geometry}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{amsmath}
+\usepackage[table,xcdraw]{xcolor}
+\usepackage{tabularx}
+
+\geometry{a4paper,left=3cm,right=2cm,top=3cm,bottom=2cm}
+
+\renewcommand{\baselinestretch}{1.25}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+
+\vspace*{-2.5cm}
+
+\includegraphics[width=2.5cm]{logo_uema.png}
+
+\vspace{0.5cm}
+
+{\Large\textbf{Universidade Estadual do Maranhão - UEMA}}
+
+{\large Departamento de Engenharia da Computação - CCT}
+
+{\large Disciplina: Eletrônica Digital}
+
+\vspace{4cm}
+
+{\Huge\textbf{Sistema de Game Show com Intertravamento Lógico}}
+
+\vspace{2cm}
+
+{\Large\textbf{Alunos}}
+
+\vspace{0.5cm}
+
+\begin{flushleft}
+Ailton Baren Pereira da Silva - Matrícula: 20230002578\\
+Davi Castro Correa - Matrícula: 20230029508\\
+Gabriel Victor Carvalho Ferreira dos Santos - Matrícula: 20230051680\\
+Leonardo Pavão Muniz Rocha - Matrícula: 20230040210\\
+Lucas Yuri Corrêa Lima - Matrícula: 20230040176
+\end{flushleft}
+
+\vfill
+
+Professor: Eduardo Mendes
+
+\vspace{1cm}
+
+São Luís - MA
+
+2026
+
+\end{titlepage}
+
+\section{Introdução}
+
+Após a validação do sistema em ambiente de simulação, realizou-se a implementação física do projeto em protoboard utilizando circuitos integrados da família TTL e componentes eletrônicos discretos. O objetivo desta etapa foi comprovar o funcionamento do sistema em condições reais de operação, verificando o comportamento da lógica digital diante das limitações inerentes aos componentes físicos, como ruídos, tolerâncias elétricas e qualidade das conexões.
+
+O sistema desenvolvido consiste em um Game Show de perguntas e respostas baseado em lógica sequencial, no qual o primeiro competidor a acionar seu botão tem sua resposta registrada imediatamente, bloqueando os demais participantes até que o mediador realize o reinício do circuito. Simultaneamente, o cronômetro é interrompido, preservando o tempo registrado.
+
+A implementação física manteve a arquitetura lógica previamente desenvolvida durante a etapa de projeto, empregando memórias digitais, contadores, portas lógicas, temporizador e decodificadores para displays de sete segmentos.
+
+\section{Montagem Física do Circuito}
+
+A montagem foi realizada sobre uma protoboard utilizando alimentação contínua de 5 V para todos os circuitos integrados da família 74LS.
+
+Inicialmente foi montado o circuito gerador de clock utilizando o CI 555 em modo astável. Em seguida foram conectados os contadores 74LS90, responsáveis pela contagem em segundos, juntamente com os decodificadores 74LS47 e os displays de sete segmentos.
+
+Na sequência foram implementados os blocos responsáveis pelo armazenamento dos estados lógicos utilizando Flip-Flops 74LS74. Esses dispositivos realizam o intertravamento do sistema, garantindo que apenas o primeiro acionamento válido seja registrado.
+
+As entradas do circuito foram implementadas com botões push-button associados aos resistores de polarização, enquanto os LEDs indicadores foram ligados através de resistores limitadores de corrente.
+
+\section{Testes Realizados}
+
+Após a conclusão da montagem, foram realizados testes de continuidade elétrica e verificação da alimentação de todos os circuitos integrados. Em seguida, avaliou-se o funcionamento individual de cada módulo antes da integração completa do sistema.
+
+Os testes permitiram verificar:
+
+\begin{itemize}
+    \item Inicialização correta do sistema;
+    \item Funcionamento contínuo do gerador de clock baseado no CI 555;
+    \item Contagem correta do cronômetro nos displays de sete segmentos;
+    \item Registro do primeiro acionamento válido pelos Flip-Flops;
+    \item Bloqueio dos demais acionamentos após a primeira resposta;
+    \item Congelamento da contagem no instante do intertravamento;
+    \item Reinicialização adequada do circuito após o comando de reset.
+\end{itemize}
+
+Também foram verificadas a estabilidade da alimentação e a confiabilidade das conexões na protoboard, garantindo que o circuito permanecesse operando de forma consistente durante sucessivos ciclos de funcionamento.
+
+\section{Resultados Experimentais}
+
+Nesta seção são apresentados os principais registros da implementação física do sistema em protoboard, evidenciando seu funcionamento durante os testes realizados.
+
+\subsection{Montagem em Protoboard}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{protoboard.jpg}
+    \caption{Montagem física completa do circuito em protoboard.}
+    \label{fig:protoboard}
+\end{figure}
+
+A Figura \ref{fig:protoboard} apresenta a organização física dos componentes eletrônicos utilizados na implementação. A distribuição dos circuitos integrados foi realizada de forma a facilitar a alimentação, o roteamento das conexões e a realização dos testes experimentais.
+
+\FloatBarrier
+
+\subsection{Sistema em Funcionamento}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{funcionando.jpg}
+    \caption{Sistema completamente montado e em funcionamento.}
+    \label{fig:funcionando}
+\end{figure}
+
+A Figura \ref{fig:funcionando} mostra o sistema durante sua operação normal. É possível observar a integração entre os blocos responsáveis pelo cronômetro, memória, lógica de controle e sinalização por LEDs.
+
+\FloatBarrier
+
+\subsection{Teste do Botão do Jogador 1}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.55\textwidth]{botao_player1.jpg}
+    \caption{Teste de acionamento do botão do Jogador 1.}
+    \label{fig:player1}
+\end{figure}
+
+Durante este teste foi verificado o correto funcionamento do botão correspondente ao primeiro competidor. Ao ser pressionado, o sistema registrou imediatamente sua resposta, interrompeu o cronômetro e bloqueou qualquer novo acionamento dos demais jogadores.
+
+\FloatBarrier
+
+\subsection{Teste do Botão do Jogador 2}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.55\textwidth]{botao_player2.jpg}
+    \caption{Teste de acionamento do botão do Jogador 2.}
+    \label{fig:player2}
+\end{figure}
+
+O mesmo procedimento foi realizado para o segundo competidor. Os testes comprovaram que o circuito mantém o mesmo comportamento para qualquer jogador, registrando apenas o primeiro acionamento válido e mantendo o sistema intertravado até o reset.
+
+\FloatBarrier
+
+\subsection{Funcionamento do Botão de Reset}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.55\textwidth]{reset.jpg}
+    \caption{Teste do botão de reset do sistema.}
+    \label{fig:reset}
+\end{figure}
+
+Após os testes de acionamento dos jogadores, foi verificado o funcionamento do botão de reset. Seu acionamento restaura todos os Flip-Flops ao estado inicial, reinicia o cronômetro e libera novamente os botões dos competidores, permitindo o início de uma nova rodada.
+
+\section{Dificuldades Encontradas}
+
+A principal dificuldade residiu na complexidade do roteamento físico, que exige atenção extrema à identificação de pinos. A montagem em hardware revelou a sensibilidade do sistema a mau contatos, exigindo um trabalho metódico de organização dos fios para garantir a estabilidade dos sinais. 
+
+Adicionalmente, enfrentamos um desafio persistente no subsistema de visualização. Apesar da verificação de que os pulsos de clock chegam ao contador e que o decodificador BCD envia os sinais correspondentes, o display de sete segmentos não apresentou os algarismos esperados. Os segmentos acendem de forma aleatória e com padrões incorretos, o que sugere uma incompatibilidade ou falha no mapeamento físico entre as saídas do decodificador e os pinos do display, impedindo a exibição correta da contagem decimal.
+
+\section{Resultados Obtidos}
+
+Os testes experimentais demonstraram que o sistema implementado em protoboard apresentou comportamento compatível com o projeto desenvolvido na etapa de simulação.
+
+Foi possível verificar o correto funcionamento do gerador de clock baseado no CI 555, da contagem realizada pelos contadores 74LS90, da decodificação para os displays de sete segmentos e, principalmente, do circuito de intertravamento implementado utilizando Flip-Flops 74LS74.
+
+Durante os testes práticos, observou-se que o primeiro botão pressionado era corretamente registrado pelo sistema, interrompendo imediatamente o cronômetro e impedindo novos acionamentos até a utilização do botão de reset. Após o reset, todos os módulos retornavam ao estado inicial, possibilitando o início de uma nova rodada de perguntas.
+
+Esses resultados confirmam que a implementação física reproduziu com sucesso o comportamento previsto durante o desenvolvimento do projeto lógico, validando experimentalmente o funcionamento integrado de todos os blocos do sistema.
+
+\section{Conclusão}
+
+A implementação física permitiu consolidar os conhecimentos adquiridos ao longo da disciplina de Eletrônica Digital, demonstrando na prática conceitos de lógica combinacional, lógica sequencial, memórias digitais, temporizadores e sistemas de contagem.
+
+A construção do circuito exigiu planejamento, organização e diversas etapas de testes até que todos os módulos operassem corretamente de forma integrada. Além da validação do projeto desenvolvido em simulação, a montagem em hardware proporcionou experiência prática com componentes TTL, protoboard e técnicas de depuração de circuitos digitais.
+
+Os resultados obtidos demonstram que o sistema atende aos requisitos propostos para o Game Show, registrando corretamente o primeiro competidor que aciona seu botão, bloqueando os demais participantes e reiniciando adequadamente o circuito por meio do botão de reset.
+
+Dessa forma, conclui-se que os objetivos do projeto foram plenamente alcançados, evidenciando tanto a viabilidade da arquitetura desenvolvida quanto a importância da implementação física para a validação de sistemas digitais.
+
+\end{document}

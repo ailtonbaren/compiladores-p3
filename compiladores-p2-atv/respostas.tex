@@ -1,0 +1,127 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{geometry}
+\usepackage{indentfirst}
+\usepackage{enumitem}
+\usepackage{longtable}
+\usepackage{array}
+
+\geometry{a4paper,left=3cm,right=2cm,top=3cm,bottom=2cm}
+\renewcommand{\baselinestretch}{1.25}
+\setlength{\parindent}{1.25cm}
+
+\begin{document}
+
+\begin{center}
+    {\Large\textbf{Atividade Prática Avaliativa -- Compiladores}}\\[0.4cm]
+    \textbf{Aluno:} Ailton Baren Pereira da Silva\\
+    \textbf{Matrícula:} 20230002578
+\end{center}
+
+\section{Etapa 1 -- Especificação formal e validador léxico}
+
+\subsection{Código de matrícula institucional}
+
+A quádrupla formal é \texttt{G\_m=(V,T,P,S)}, em que:
+
+\begin{itemize}[noitemsep]
+    \item \texttt{V} contém as variáveis \texttt{matricula}, \texttt{ano}, \texttt{semestre}, \texttt{curso} e \texttt{numero};
+    \item \texttt{T} contém os terminais ``UEMA'', hífen, ponto, letras maiúsculas e dígitos;
+    \item \texttt{S=<matricula>};
+    \item \texttt{P} é o conjunto de produções abaixo.
+\end{itemize}
+
+\begin{verbatim}
+<matricula> = "UEMA-", <ano>, ".", <semestre>, "-", <curso>, "-", <numero> ;
+<ano> = "2020" | "2021" | "2022" | "2023" | "2024" | "2025" | "2026" ;
+<semestre> = "1" | "2" ;
+<curso> = <letra-maiuscula>, <letra-maiuscula>, <letra-maiuscula>,
+           [ <letra-maiuscula>, [ <letra-maiuscula> ] ] ;
+<numero> = <digito>, <digito>, <digito>, <digito>, <digito>, <digito> ;
+<letra-maiuscula> = "A" | "B" | ... | "Z" ;
+<digito> = "0" | "1" | ... | "9" ;
+\end{verbatim}
+
+A expressão regular utilizada foi:
+
+\begin{verbatim}
+^UEMA-(?:202[0-6])\.[12]-[A-Z]{3,5}-\d{6}$
+\end{verbatim}
+
+\subsection{Etiqueta de inventário de hardware}
+
+A quádrupla formal é \texttt{G\_i=(V,T,P,S)}, em que \texttt{S=<etiqueta>},
+\texttt{V} contém as variáveis etiqueta, sala, painel, responsável e ano, e \texttt{T} contém
+os terminais fixos, letras e dígitos.
+
+\begin{verbatim}
+<etiqueta> = "LAB-", <sala>, ".", <painel>, "-", <responsavel>, "/", <ano> ;
+<sala> = <letra-maiuscula>, <letra-maiuscula>, <digito>, <digito> ;
+<painel> = <par> | <par>, <par> | <par>, <par>, <par> ;
+<par> = <digito>, <letra-maiuscula> ;
+<responsavel> = <letra-minuscula>, <letra-minuscula>, <letra-minuscula>,
+                { <letra-minuscula> } ;
+<ano> = "22" | "23" | "24" | "25" | "26" ;
+<letra-maiuscula> = "A" | "B" | ... | "Z" ;
+<letra-minuscula> = "a" | "b" | ... | "z" ;
+<digito> = "0" | "1" | ... | "9" ;
+\end{verbatim}
+
+A expressão regular utilizada foi:
+
+\begin{verbatim}
+^LAB-[A-Z]{2}\d{2}\.(?:\d[A-Z]){1,3}-[a-z]{3,}/(?:2[2-6])$
+\end{verbatim}
+
+O arquivo \texttt{etapa1\_validadores.py} implementa as duas validações e
+executa doze exemplos: cinco válidos e sete inválidos, com falhas de ano,
+semestre, capitalização, tamanho, sala, painel e responsável.
+
+\section{Etapa 2 -- Auditoria de erros de compilação}
+
+\renewcommand{\arraystretch}{1.25}
+\begin{longtable}{|p{0.8cm}|p{3.6cm}|p{2.2cm}|p{7.0cm}|}
+\hline
+\textbf{Linha} & \textbf{Problema} & \textbf{Classificação} & \textbf{Justificativa} \\ \hline
+5 & \texttt{byte nivel\_acesso = 250;} & Semântico & O valor 250 não pertence ao intervalo de -128 a 127 aceito pelo tipo byte. \\ \hline
+6 & \texttt{2codigo\_turma} & Léxico & Um identificador não pode começar por um dígito. \\ \hline
+7 & \texttt{logico aprovado = "verdadeiro";} & Semântico & A variável lógica recebe uma cadeia de caracteres; deveria receber um literal lógico sem aspas. \\ \hline
+9 & String não encerrada em \texttt{escreva} & Léxico & A cadeia de caracteres foi aberta, mas não foi encerrada com aspas. \\ \hline
+9 & Consequência da string não encerrada & Sintático & A chamada de \texttt{escreva} não pode ser formada corretamente. \\ \hline
+12--13 & Decremento de \texttt{divisor} dentro de \texttt{enquanto (divisor < 5)} & Lógico & Como o divisor começa em zero e diminui, a condição tende a permanecer verdadeira, causando laço infinito. \\ \hline
+14 & \texttt{contador / divisor} & Execução & O divisor começa em zero e pode continuar negativo; a operação pode causar divisão por zero. \\ \hline
+14 & Resultado da divisão atribuído a \texttt{real} & Semântico & Conforme as regras da linguagem, pode ser necessária conversão explícita da divisão inteira para real. \\ \hline
+\end{longtable}
+
+As demais linhas não apresentam erro independente das regras adicionais não
+especificadas para a linguagem hipotética.
+
+\section{Etapa 3 -- Scanner léxico}
+
+O arquivo \texttt{etapa3\_scanner.py} implementa um analisador léxico em Python
+sem geradores externos. O scanner reconhece as palavras reservadas \texttt{var}
+e \texttt{imprimir}, identificadores, números inteiros e reais, operadores,
+parênteses e ponto e vírgula.
+
+Para cada token, o programa imprime o formato:
+
+\begin{verbatim}
+<LEXEMA, CLASSE_TOKEN, LINHA, COLUNA>
+\end{verbatim}
+
+O scanner atualiza linha e coluna, ignora espaços e reporta imediatamente o
+primeiro símbolo desconhecido, como \texttt{@}, \texttt{\#} ou \texttt{\$}.
+O arquivo \texttt{entrada\_scanner.txt} contém cinco linhas de código para
+teste.
+
+\subsection{Execução}
+
+\begin{verbatim}
+python etapa1_validadores.py
+python etapa3_scanner.py entrada_scanner.txt
+\end{verbatim}
+
+\end{document}
