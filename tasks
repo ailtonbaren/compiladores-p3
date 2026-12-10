@@ -8,7 +8,7 @@ PENDÊNCIAS DO PROJETO – 3ª NOTA DE COMPILADORES
 - [x] Gerar e validar os arquivos Python correspondentes aos três exemplos Portugol válidos.
 
 2. Artigo científico
-- [x] Expandir o artigo para 6–8 páginas (PDF gerado com seis páginas).
+- [x] Expandir o artigo para 6–8 páginas (PDF gerado com sete páginas).
 - [x] Preencher nome e matrícula do autor.
 - [x] Definir formalmente V, T, P e S; incluir arquitetura, diagrama e resultados dos testes.
 - [x] Aplicar o template SBC e gerar o PDF.
@@ -18,4 +18,4 @@ PENDÊNCIAS DO PROJETO – 3ª NOTA DE COMPILADORES
 - Ensaiar a apresentação individual e a demonstração ao vivo (apresentação individual autorizada pelo professor).
 
 4. Pacote de entrega
-- Organizar os arquivos finais, executar uma validação limpa e criar o .zip exigido para submissão.
+- [x] Organizar os arquivos finais, executar uma validação limpa e criar o .zip exigido para submissão.

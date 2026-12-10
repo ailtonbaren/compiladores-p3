@@ -1,5 +1,7 @@
 # Roteiro da apresentação – Transpilador Portugol para Python
 
+Para o roteiro detalhado com falas prontas e indicação do que abrir na tela, use [`cc/roteiro-apresentacao.md`](cc/roteiro-apresentacao.md). Esse roteiro dá mais destaque à gramática EBNF e usa o exemplo atual de média com três notas.
+
 ## Duração sugerida: 15 minutos
 
 ### 1. Introdução e objetivo — 1 minuto
@@ -36,7 +38,7 @@ Explicar o parser recursivo descendente e a tabela de símbolos. Demonstrar a re
 
 ```bash
 python3 compilador.py exemplos/media.por -o /tmp/media.py
-printf '8\n6\n' | python3 /tmp/media.py
+printf '8\n6\n7\n' | python3 /tmp/media.py
 ```
 
 Depois mostrar `condicional.por`, `laco.por` e um dos arquivos inválidos.

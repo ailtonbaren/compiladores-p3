@@ -1,6 +1,6 @@
 algoritmo "semantico"
 var
-inteiro idade;
+    inteiro idade;
 inicio
-idade <- "vinte"
+    idade <- "vinte"
 fimalgoritmo

@@ -18,10 +18,10 @@ python3 saida/media.py
 
 Se `-o/--output` não for informado, o resultado é salvo ao lado da entrada com a extensão `.py`.
 
-O exemplo de média lê duas notas. Para testá-lo, forneça uma nota por linha:
+O exemplo de média lê três notas. Para testá-lo, forneça uma nota por linha:
 
 ```bash
-printf '8\n6\n' | python3 saida/media.py
+printf '8\n6\n7\n' | python3 saida/media.py
 ```
 
 ## Linguagem suportada
@@ -55,7 +55,7 @@ Os arquivos `exemplos/` contêm três programas válidos e seus resultados gerad
 - `saida/`: programas Python gerados para os exemplos válidos;
 - `testes/`: testes automatizados;
 - `artigo/artigo.tex`: fonte LaTeX do artigo;
-- `artigo/artigo.pdf`: artigo no formato SBC, com seis páginas;
+- `artigo/artigo.pdf`: artigo no formato SBC, com sete páginas;
 - `artigo/sbc-template.sty`: folha de estilo SBC usada na compilação;
 - `apresentacao.md`: roteiro sugerido para a apresentação;
 - `observacoes-projeto`: guia de estudo e defesa.

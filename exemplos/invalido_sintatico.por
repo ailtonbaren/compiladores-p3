@@ -1,6 +1,6 @@
 algoritmo "sintatico"
 var
-inteiro idade;
+    inteiro idade;
 inicio
-se (idade > 10) escreva("sim") fimse
+    se (idade > 10) escreva("sim") fimse
 fimalgoritmo

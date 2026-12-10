@@ -2,7 +2,7 @@
 
 - `artigo.tex`: fonte LaTeX principal;
 - `sbc-template.sty`: folha de estilo SBC utilizada;
-- `artigo.pdf`: PDF compilado, seis páginas.
+- `artigo.pdf`: PDF compilado, sete páginas.
 
 Para recompilar com Tectonic, a partir da raiz do projeto:
 

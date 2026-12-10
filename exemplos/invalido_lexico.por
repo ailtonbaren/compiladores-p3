@@ -1,6 +1,6 @@
 algoritmo "lexico"
 var
-inteiro idade;
+    inteiro idade;
 inicio
-idade <- 10 @ 2
+    idade <- 10 @ 2
 fimalgoritmo

@@ -8,6 +8,7 @@ from pathlib import Path
 
 
 class CompilerError(Exception):
+    """Erro de compilação apresentado ao usuário com posição no fonte."""
     pass
 
 
@@ -25,6 +26,7 @@ ASCII_DIGITS = "0123456789"
 
 
 def error(message, line, column=None):
+    """Interrompe a fase atual com um diagnóstico de linha e, se disponível, coluna."""
     location = f"Linha {line}" if column is None else f"Linha {line}, coluna {column}"
     raise CompilerError(f"{location}: {message}")
 
@@ -108,6 +110,7 @@ class Symbol:
 
 
 class Parser:
+    """Parser descendente recursivo; métodos de expressão seguem níveis de precedência."""
     def __init__(self, tokens): self.t, self.i = tokens, 0
     @property
     def cur(self): return self.t[self.i]
@@ -158,6 +161,7 @@ class Parser:
         error(f"comando inesperado: {t.value}", t.line, t.column)
     def expr(self): return self.binary(0)
     def binary(self, level):
+        # Do nível mais fraco ao mais forte: ou, e, relacionais, adição, multiplicação.
         levels = [{"OU"}, {"E"}, {"==", "!=", ">", "<", ">=", "<="}, {"+", "-"}, {"*", "/"}]
         if level == len(levels): return self.unary()
         left = self.binary(level + 1)
@@ -176,6 +180,7 @@ class Parser:
 
 
 class Semantic:
+    """Verifica declarações, escopo global do algoritmo e compatibilidade de tipos."""
     numeric = {"inteiro", "real"}
     def __init__(self, decls, algorithm_name):
         self.symbols = {}
@@ -236,6 +241,7 @@ class Semantic:
 
 
 class Generator:
+    """Emite Python a partir da árvore de comandos já validada semanticamente."""
     def __init__(self, name, decls): self.name, self.decls, self.lines = name, dict(decls), []
     def generate(self, body):
         self.lines = [f"# Gerado pelo compilador Portugol -> Python: {self.name}", "", "def main():"]
@@ -260,6 +266,7 @@ class Generator:
         elif s.kind == "while":
             c, body = s.value; self.lines.append(f"{p}while {self.expr(c)}:"); self.body(body, level + 1)
         else:
+            # O limite Portugol é inclusivo; range do Python exclui o limite final.
             name, start, end, body = s.value; self.lines.append(f"{p}for {name} in range({self.expr(start)}, {self.expr(end)} + 1):"); self.body(body, level + 1)
     def body(self, body, level):
         if not body: self.lines.append("    " * level + "pass")
@@ -278,6 +285,7 @@ class Generator:
 
 
 def compile_source(source):
+    """Executa as fases em ordem e só gera Python se análise e tipos forem válidos."""
     name, decls, body = Parser(lex(source)).parse(); sem = Semantic(decls, name); sem.run(body)
     return Generator(name, decls).generate(body)
 

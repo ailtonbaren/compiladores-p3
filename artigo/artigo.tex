@@ -72,12 +72,16 @@ Na transpilação, a saída continua sendo código-fonte de alto nível. O gerad
 
 A gramática é representada por $G=(V,T,P,S)$:
 
+{\sloppy
 \begin{itemize}
-  \item $V$: conjunto de não terminais, incluindo algoritmo, declaracao, comando, expressao, identificador e literal;
-  \item $T$: palavras reservadas, operadores, delimitadores e classes léxicas definidos em \texttt{gramatica.ebnf};
-  \item $P$: conjunto de produções EBNF apresentado resumidamente na Tabela~\ref{tab:gramatica} e integralmente no arquivo de especificação;
-  \item $S$: símbolo inicial algoritmo.
+  \item $V$: conjunto finito de não terminais definidos à esquerda das regras de \texttt{gramatica.ebnf}: \texttt{algoritmo}, \texttt{declaracao}, \texttt{tipo}, \texttt{comando}, \texttt{atribuicao}, \texttt{leitura}, \texttt{escrita}, \texttt{condicional}, \texttt{enquanto}, \texttt{para}, \texttt{expressao}, \texttt{expressao\_ou}, \texttt{expressao\_e}, \texttt{relacional}, \texttt{aditiva}, \texttt{multiplicativa}, \texttt{unaria}, \texttt{operador\_relacional}, \texttt{primario}, \texttt{identificador}, \texttt{inteiro}, \texttt{real}, \texttt{string}, \texttt{aspas\_duplas}, \texttt{aspas\_simples}, \texttt{letra}, \texttt{digito}, \texttt{caractere\_sem\_aspas\_duplas} e \texttt{caractere\_sem\_aspas\_simples};
+  \item $T$: tokens de palavras reservadas (\texttt{algoritmo}, \texttt{var}, tipos, comandos e valores lógicos), identificadores e literais, operadores (\texttt{<-}, \texttt{=}, relacionais, aritméticos e lógicos), delimitadores (vírgula, ponto e vírgula, parênteses e ponto decimal) e fim de arquivo. As classes de caracteres ASCII e as duas formas de aspas são especificadas lexicalmente;
+  \item $P$: as produções EBNF listadas em \texttt{gramatica.ebnf}; a Tabela~\ref{tab:gramatica} resume as regras estruturais centrais e as regras de expressão;
+  \item $S$: o símbolo inicial \texttt{algoritmo}.
 \end{itemize}
+}
+
+Na notação EBNF, alternativas, repetições e partes opcionais são metassímbolos de escrita das produções, não tokens da linguagem. Palavras reservadas são reconhecidas sem distinção entre maiúsculas e minúsculas; identificadores são normalizados para minúsculas. Comentários e espaços são ignorados pelo scanner e, portanto, não pertencem às cadeias de tokens da linguagem.
 
 \begin{table}[htbp]
 \centering\small
@@ -143,7 +147,7 @@ O gerador cria uma função \texttt{main}, inicializa as variáveis e traduz cad
 
 A implementação não depende de bibliotecas externas e foi validada com Python 3. Os testes foram executados por \texttt{python3 -m unittest discover -s testes -v}. A suíte contém 15 testes automatizados que cobrem geração de Python, erros léxicos, sintáticos e semânticos, posição de tokens, comentários, precedência lógica, declarações, escopo, tipo caractere e exemplos de demonstração. Cada saída Python válida também é compilada pela função nativa \texttt{compile} para verificar sua sintaxe.
 
-Além dos testes unitários, os três programas válidos foram transpilados para arquivos \texttt{.py} e executados. O cálculo de média recebeu as entradas 8 e 6 e imprimiu 7.0; o condicional recebeu 8 e imprimiu \texttt{Aprovado}; e o laço somou os inteiros de 1 a 10 e imprimiu 55. Esses resultados verificam a execução dos caminhos ilustrados, sem constituir prova formal de equivalência para todos os programas da linguagem.
+Além dos testes unitários, os três programas válidos foram transpilados para arquivos \texttt{.py} e executados. O cálculo de média recebeu as entradas 8, 6 e 7 e imprimiu 7.0; o condicional recebeu 8 e imprimiu \texttt{Aprovado}; e o laço somou os inteiros de 1 a 10 e imprimiu 55. Esses resultados verificam a execução dos caminhos ilustrados, sem constituir prova formal de equivalência para todos os programas da linguagem.
 
 \subsection{Casos válidos e inválidos}
 
@@ -157,7 +161,7 @@ A Tabela~\ref{tab:testes} resume os seis arquivos de demonstração. Os casos in
 \toprule
 Arquivo & Categoria & Resultado \\
 \midrule
-media.por & Válido & Python executado; saída 7.0 com entradas 8 e 6. \\
+media.por & Válido & Python executado; saída 7.0 com entradas 8, 6 e 7. \\
 condicional.por & Válido & Python executado; entrada 8 resulta em Aprovado. \\
 laco.por & Válido & Python executado; soma de 1 a 10 resulta em 55. \\
 Erro léxico & Léxico & O arquivo \texttt{invalido\_lexico.por} contém \texttt{@}, rejeitado com linha e coluna. \\
@@ -168,6 +172,26 @@ Erro semântico & Semântico & Em \texttt{invalido\_semantico.por}, texto é atr
 \end{table}
 
 Os testes adicionais confirmam que um identificador iniciado por dígito é rejeitado lexicalmente, nomes reservados não são aceitos como identificadores e a tabela registra o escopo do algoritmo. A entrada de \texttt{caractere} com mais de um símbolo produz \texttt{ValueError} no programa Python gerado; uma entrada unitária é aceita. A sintaxe dos três arquivos gerados foi verificada e os exemplos foram executados com os dados indicados.
+
+\subsection{Portugol e código gerado}
+
+A Tabela~\ref{tab:traducao} mostra duas correspondências observadas no exemplo \texttt{media.por}. O trecho de atribuição é gerado exatamente com os parênteses necessários à preservação da associatividade da expressão; a saída Portugol é traduzida para a chamada de impressão do Python. As variáveis já foram declaradas e inicializadas pelo código gerado antes dessas instruções.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Trechos do exemplo Portugol e sua tradução para Python 3.}
+\label{tab:traducao}
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.47\linewidth} >{\raggedright\arraybackslash}X}
+\toprule
+Portugol & Python gerado \\
+\midrule
+\texttt{media <- (nota1 + nota2 + nota3) / 3} & \texttt{media = (((nota1 + nota2) + nota3) / 3)} \\
+\texttt{escreva(media)} & \texttt{print(media)} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Para as entradas 8, 6 e 7, o programa gerado calcula e exibe 7.0. A comparação ilustra a tradução das construções selecionadas; a preservação de comportamento é avaliada nos testes e exemplos descritos, e não implica equivalência para construções fora do subconjunto especificado.
 
 \subsection{Discussão e limitações}
 

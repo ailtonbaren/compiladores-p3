@@ -1,0 +1,86 @@
+(*
+  GUIA DE LEITURA PARA APRESENTAÇÃO
+
+  Este arquivo descreve a sintaxe aceita pelo compilador.py. O programa Python
+  não carrega esta EBNF durante a execução: as regras foram implementadas na
+  classe Parser. A gramática serve para especificar e conferir esse contrato.
+
+  Fala curta: "A EBNF diz quais sequências são programas bem-formados; o parser
+  implementa essas regras e a análise semântica verifica declarações e tipos."
+
+  Convenções usadas abaixo:
+    "texto"  = token literal da linguagem;
+    A | B    = alternativa;
+    [ X ]    = X é opcional;
+    { X }    = X pode aparecer zero ou mais vezes;
+    ? ... ?  = definição lexical em palavras, para classes de caracteres;
+    ,       = sequência (vem depois).
+
+  Os nomes sem aspas são não terminais, isto é, regras que serão expandidas.
+*)
+
+(* REGRA INICIAL: um algoritmo tem nome, declarações opcionais e comandos. *)
+algoritmo = "algoritmo", string, [ "var", { declaracao } ], "inicio",
+            { comando }, "fimalgoritmo" ;
+
+(* DECLARAÇÕES: uma declaração informa o tipo e um ou mais nomes. *)
+declaracao = tipo, identificador, { ",", identificador }, [ ";" ] ;
+tipo = "inteiro" | "real" | "caractere" | "literal" | "logico" ;
+
+(* COMANDOS: cada comando do bloco é uma destas alternativas. *)
+comando = atribuicao | leitura | escrita | condicional | enquanto | para ;
+atribuicao = identificador, ( "<-" | "=" ), expressao, [ ";" ] ;
+leitura = "leia", "(", identificador, ")", [ ";" ] ;
+escrita = "escreva", "(", expressao, ")", [ ";" ] ;
+
+(* Repetição de comandos permite blocos vazios ou vários comandos aninhados. *)
+condicional = "se", "(", expressao, ")", "entao", { comando },
+              [ "senao", { comando } ], "fimse" ;
+enquanto = "enquanto", "(", expressao, ")", "faca", { comando }, "fimenquanto" ;
+para = "para", identificador, "de", expressao, "ate", expressao,
+       "faca", { comando }, "fimpara" ;
+
+(* EXPRESSÕES: regras separadas por precedência, da mais fraca à mais forte.
+   Assim, 2 + 3 * 4 agrupa como 2 + (3 * 4). Parser.binary() usa a mesma ordem. *)
+expressao = expressao_ou ;
+expressao_ou = expressao_e, { "ou", expressao_e } ;
+expressao_e = relacional, { "e", relacional } ;
+relacional = aditiva, { operador_relacional, aditiva } ;
+aditiva = multiplicativa, { ( "+" | "-" ), multiplicativa } ;
+multiplicativa = unaria, { ( "*" | "/" ), unaria } ;
+unaria = ( "-" | "nao" ), unaria | primario ;
+operador_relacional = "==" | "!=" | ">" | "<" | ">=" | "<=" ;
+primario = identificador | inteiro | real | string | "verdadeiro" | "falso"
+         | "(", expressao, ")" ;
+
+(* TOKENS E LITERAIS: identificadores começam com letra ou sublinhado.
+   Os detalhes entre ? ? são classes reconhecidas pelo scanner Python. *)
+identificador = ( letra | "_" ), { letra | digito | "_" } ;
+inteiro = digito, { digito } ;
+real = inteiro, ".", digito, { digito } ;
+string = aspas_duplas, { caractere_sem_aspas_duplas }, aspas_duplas
+       | aspas_simples, { caractere_sem_aspas_simples }, aspas_simples ;
+aspas_duplas = "\"" ;
+aspas_simples = "'" ;
+letra = ? letra ASCII maiúscula ou minúscula ? ;
+digito = ? algarismo ASCII de 0 a 9 ? ;
+caractere_sem_aspas_duplas = ? qualquer caractere exceto aspas duplas ? ;
+caractere_sem_aspas_simples = ? qualquer caractere exceto aspas simples ? ;
+
+(* NOTAS PARA APRESENTAÇÃO E LIMITES DA ESPECIFICAÇÃO
+
+   As sequências especiais entre pontos de interrogação são terminais lexicais
+definidos pelo scanner: letra ASCII é [A-Za-z], algarismo ASCII é [0-9].
+Identificadores e números usam apenas esses caracteres. Um lexema igual a uma
+palavra reservada não pode ser usado como identificador. Palavras-chave são reconhecidas sem
+distinção entre maiúsculas e minúsculas; identificadores são convertidos
+para minúsculas. Números reais exigem dígitos antes e depois do ponto.
+Strings aceitam ambas as aspas, inclusive quebras de linha, mas não
+implementam escape de aspas. Espaços, tabs, CR, LF e comentários // até o fim
+da linha e /* ... */ são ignorados. EOF deve seguir fimalgoritmo. Caracteres
+fora das classes e operadores/delimitadores desta gramática são erros léxicos.
+
+   Atenção: a EBNF descreve a forma sintática. Regras como "variável precisa
+   estar declarada" e "limites de para devem ser inteiros" são verificadas
+   depois, na etapa semântica; não são expressas apenas por esta gramática.
+*)
